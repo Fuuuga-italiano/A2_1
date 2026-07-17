@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fuga · A2 第1单元 闪卡</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #e8edf2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .phone-frame {
+            width: 390px;
+            max-width: 100%;
+            background: #f4f9f7;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 844px;
+            max-height: 100vh;
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+        }
+
+        .pages-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 8px 20px 20px 20px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        .pages-container::-webkit-scrollbar {
+            width: 0;
+            display: none;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0 4px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .page-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            letter-spacing: -0.3px;
+        }
+        .page-header h1 span {
+            color: #4a9e8e;
+        }
+        .page-header .sub {
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: 400;
+            background: #eef2f6;
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .mode-tab {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 0;
+            border: 2px solid #d5dce4;
+            border-radius: 30px;
+            background: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            text-align: center;
+        }
+        .mode-tab.active {
+            background: #4a9e8e;
+            border-color: #4a9e8e;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(74, 158, 142, 0.25);
+        }
+        .mode-tab i {
+            margin-right: 4px;
+        }
+
+        .card-counter {
+            text-align: center;
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .card-counter strong {
+            color: #2c3e50;
+            font-size: 18px;
+        }
+
+        .flashcard {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 32px 24px 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(200, 212, 220, 0.25);
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            position: relative;
+        }
+        .flashcard:active {
+            transform: scale(0.98);
+        }
+
+        .flashcard .card-front {
+            width: 100%;
+        }
+        .flashcard .card-front .main-word {
+            font-size: 34px;
+            font-weight: 700;
+            color: #2c3e50;
+            line-height: 1.3;
+            letter-spacing: -0.3px;
+            word-break: break-word;
+        }
+        .flashcard .card-front .main-word.chinese-mode {
+            font-size: 26px;
+            color: #2c3e50;
+        }
+        .flashcard .card-front .main-word.small-word {
+            font-size: 24px;
+        }
+        .flashcard .card-front .main-word.small-word.chinese-mode {
+            font-size: 20px;
+        }
+        /* v. 高亮 - 与整体色调统一，调暗 */
+        .flashcard .card-front .main-word .v-highlight {
+            color: #6b8a7e;
+            font-weight: 600;
+        }
+
+        .flashcard .card-back {
+            width: 100%;
+            display: none;
+            animation: fadeUp 0.25s ease;
+        }
+        .flashcard .card-back .meaning {
+            font-size: 34px;
+            font-weight: 700;
+            color: #4a9e8e;
+            line-height: 1.4;
+        }
+        .flashcard .card-back .meaning.chinese-mode {
+            font-size: 26px;
+            color: #4a9e8e;
+        }
+        .flashcard .card-back .meaning.italian-mode {
+            font-size: 34px;
+            font-weight: 700;
+            color: #4a9e8e;
+        }
+        .flashcard .card-back .meaning.small-meaning {
+            font-size: 24px;
+        }
+        .flashcard .card-back .meaning.small-meaning.chinese-mode {
+            font-size: 20px;
+        }
+        .flashcard .card-back .meaning.small-meaning.italian-mode {
+            font-size: 24px;
+        }
+        /* 背面 v. 高亮 - 与整体色调统一，调暗 */
+        .flashcard .card-back .meaning .v-highlight {
+            color: #6b8a7e;
+            font-weight: 600;
+        }
+
+        .flashcard.show-back .card-front {
+            display: none;
+        }
+        .flashcard.show-back .card-back {
+            display: block;
+        }
+
+        .flashcard .hint-tap {
+            position: absolute;
+            bottom: 12px;
+            right: 18px;
+            font-size: 12px;
+            color: #bccbd8;
+            letter-spacing: 0.5px;
+        }
+        .flashcard .hint-tap i {
+            margin-right: 4px;
+        }
+
+        .audio-btn {
+            position: absolute;
+            bottom: 12px;
+            left: 18px;
+            background: rgba(74, 158, 142, 0.12);
+            border: none;
+            border-radius: 30px;
+            padding: 6px 14px 6px 10px;
+            font-size: 13px;
+            color: #4a9e8e;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            transition: 0.2s;
+            backdrop-filter: blur(2px);
+        }
+        .audio-btn:hover {
+            background: rgba(74, 158, 142, 0.2);
+        }
+        .audio-btn:active {
+            transform: scale(0.92);
+        }
+        .audio-btn i {
+            font-size: 15px;
+        }
+        .audio-btn .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4a9e8e;
+            transition: 0.2s;
+        }
+        .audio-btn .status-dot.playing {
+            background: #e67e22;
+            animation: pulse-dot 0.8s infinite;
+        }
+        @keyframes pulse-dot {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.6; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .nav-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .nav-row button {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            border-radius: 18px;
+            background: #e8f0ee;
+            color: #4a9e8e;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .nav-row button:active {
+            transform: scale(0.95);
+        }
+        .nav-row button.primary {
+            background: #4a9e8e;
+            color: #fff;
+        }
+        .nav-row button.primary:active {
+            background: #3a7a6e;
+        }
+        .nav-row button:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .bottom-meta {
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #a0b4c4;
+            padding: 0 4px;
+        }
+        .bottom-meta .progress-text {
+            background: #eef2f6;
+            padding: 4px 16px;
+            border-radius: 30px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .footer-copyright {
+            margin-top: 20px;
+            padding: 16px 12px 8px 12px;
+            border-top: 1px solid #e0e8ee;
+            text-align: center;
+            font-size: 12px;
+            color: #9aabb8;
+            line-height: 1.8;
+            letter-spacing: 0.3px;
+        }
+        .footer-copyright .brand {
+            font-weight: 600;
+            color: #4a9e8e;
+            letter-spacing: 0.5px;
+        }
+        .footer-copyright .wechat {
+            color: #7f8c8d;
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+            background: #f0f4f8;
+            padding: 2px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 420px) {
+            .phone-frame {
+                width: 100%;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                padding: 0;
+            }
+            body {
+                padding: 0;
+                background: #f4f9f7;
+            }
+            .pages-container {
+                padding: 8px 16px 20px 16px;
+            }
+            .flashcard {
+                padding: 24px 18px;
+                min-height: 180px;
+            }
+            .flashcard .card-front .main-word {
+                font-size: 28px;
+            }
+            .flashcard .card-front .main-word.chinese-mode {
+                font-size: 22px;
+            }
+            .flashcard .card-front .main-word.small-word {
+                font-size: 20px;
+            }
+            .flashcard .card-front .main-word.small-word.chinese-mode {
+                font-size: 18px;
+            }
+            .flashcard .card-back .meaning {
+                font-size: 28px;
+            }
+            .flashcard .card-back .meaning.chinese-mode {
+                font-size: 22px;
+            }
+            .flashcard .card-back .meaning.italian-mode {
+                font-size: 28px;
+            }
+            .flashcard .card-back .meaning.small-meaning {
+                font-size: 20px;
+            }
+            .flashcard .card-back .meaning.small-meaning.chinese-mode {
+                font-size: 18px;
+            }
+            .flashcard .card-back .meaning.small-meaning.italian-mode {
+                font-size: 20px;
+            }
+            .audio-btn {
+                font-size: 12px;
+                padding: 4px 12px 4px 8px;
+                bottom: 10px;
+                left: 12px;
+            }
+            .footer-copyright {
+                font-size: 11px;
+                padding: 12px 8px 6px 8px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .mode-tab {
+                font-size: 12px;
+                min-width: 60px;
+                padding: 8px 0;
+            }
+            .flashcard .card-front .main-word {
+                font-size: 24px;
+            }
+            .flashcard .card-front .main-word.chinese-mode {
+                font-size: 20px;
+            }
+            .flashcard .card-front .main-word.small-word {
+                font-size: 18px;
+            }
+            .flashcard .card-back .meaning {
+                font-size: 24px;
+            }
+            .flashcard .card-back .meaning.chinese-mode {
+                font-size: 20px;
+            }
+            .flashcard .card-back .meaning.italian-mode {
+                font-size: 24px;
+            }
+            .flashcard .card-back .meaning.small-meaning {
+                font-size: 18px;
+            }
+            .nav-row button {
+                font-size: 13px;
+                padding: 12px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <div class="pages-container" id="pagesContainer">
+            <div class="page-header">
+                <h1>✨ <span>Fuga</span> 学员专属</h1>
+                <span class="sub"><i class="fas fa-book-open"></i> A2 第1单元</span>
+            </div>
+
+            <div class="mode-tabs" id="modeTabs">
+                <button class="mode-tab active" data-mode="order"><i class="fas fa-list"></i> 顺序</button>
+                <button class="mode-tab" data-mode="shuffle"><i class="fas fa-random"></i> 乱序</button>
+                <button class="mode-tab" data-mode="chinese"><i class="fas fa-language"></i> 反推</button>
+            </div>
+
+            <div class="card-counter">
+                第 <strong id="currentNum">1</strong> / <span id="totalNum">0</span> 张
+            </div>
+
+            <div class="flashcard" id="flashcard">
+                <div class="card-front" id="cardFront">
+                    <div class="main-word" id="mainWord">genere</div>
+                </div>
+                <div class="card-back" id="cardBack">
+                    <div class="meaning" id="meaningBack">类型，种类</div>
+                </div>
+                <div class="hint-tap"><i class="fas fa-hand-pointer"></i> 点击翻转</div>
+                <button class="audio-btn" id="audioBtn" title="播放单词发音">
+                    <i class="fas fa-volume-up"></i>
+                    <span id="audioLabel">发音</span>
+                    <span class="status-dot" id="audioDot"></span>
+                </button>
+            </div>
+
+            <div class="nav-row">
+                <button id="prevBtn"><i class="fas fa-arrow-left"></i> 上一张</button>
+                <button class="primary" id="nextBtn">下一张 <i class="fas fa-arrow-right"></i></button>
+            </div>
+
+            <div class="bottom-meta">
+                <span>✅ 已学 <span id="learnedCount">0</span></span>
+                <span class="progress-text" id="progressText">0%</span>
+            </div>
+
+            <div class="footer-copyright">
+                <div class="brand">口袋意语 · Fuga意大利语工作室</div>
+                <div style="font-size: 11px; color: #b0c4d0;">内部学习资料 · 未经授权不得转载、商用</div>
+                <div style="margin-top: 4px;">
+                    <span class="wechat"><i class="fab fa-weixin" style="margin-right: 4px; color: #4a9e8e;"></i> FCFCFCZXFC</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 工具：对文本中的 v. 进行绿色高亮
+        // ============================================================
+        function highlightV(text) {
+            return text.replace(/(v\.)/g, '<span class="v-highlight">$1</span>');
+        }
+
+        // ============================================================
+        // A2 第1单元 完整词表（265条）- 严格按照你给的顺序
+        // 所有带 v. 的词条已保留，显示时会自动高亮绿色（调暗版）
+        // ============================================================
+        const RAW_WORDS = [
+            { word: 'genere', meaning: '类型，种类' },
+            { word: 'drammatico', meaning: '戏剧性的，激动人心的' },
+            { word: 'film drammatico', meaning: '剧情片' },
+            { word: 'commedia', meaning: '喜剧' },
+            { word: 'azione', meaning: '行动，行为' },
+            { word: 'film d\'azione', meaning: '动作片' },
+            { word: 'avventura', meaning: '冒险' },
+            { word: 'film d\'avventura', meaning: '冒险片，历险片' },
+            { word: 'giallo (poliziesco)', meaning: '侦探的，警匪的（电影、小说等）' },
+            { word: 'orrore', meaning: '恐怖' },
+            { word: 'film dell\'orrore', meaning: '恐怖片' },
+            { word: 'thriller', meaning: '惊悚片' },
+            { word: 'orribile', meaning: '恐怖的，可怕的' },
+            { word: 'ridere', meaning: '笑' },
+            { word: 'Che ridere!', meaning: '太好笑了！' },
+            { word: 'visto che ...', meaning: '由于……' },
+            { word: 'febbre', meaning: '发烧' },
+            { word: 'innanzitutto', meaning: '首先' },
+            { word: 'scegliere', meaning: '选择' },
+            { word: 'confuso (v. confondere)', meaning: '混乱的，迷惑的，不清楚的' },
+            { word: 'In che senso?', meaning: '什么意思？' },
+            { word: 'complicato', meaning: '复杂的' },
+            { word: 'commento', meaning: '评论，意见' },
+            { word: 'fare dei commenti', meaning: '评论' },
+            { word: 'strano', meaning: '奇怪的，异常的' },
+            { word: 'metà', meaning: '一半' },
+            { word: 'essere innamorato di', meaning: '爱上……' },
+            { word: 'fantasma', meaning: '幽灵，幻影' },
+            { word: 'assassino', meaning: '杀手' },
+            { word: 'silenzio', meaning: '沉默，安静' },
+            { word: 'ogni tanto', meaning: '偶尔，不时地' },
+            { word: 'mentre', meaning: '当……的时候，和……同时' },
+            { word: 'parlare v.', meaning: '说' },
+            { word: '(io) parlavo', meaning: '我说' },
+            { word: '(tu) parlavi', meaning: '你说' },
+            { word: '(lui, lei, Lei) parlava', meaning: '他/她/您说' },
+            { word: '(noi) parlavamo', meaning: '我们说' },
+            { word: '(voi) parlavate', meaning: '你们说' },
+            { word: '(loro) parlavano', meaning: '他们说' },
+            { word: 'vivere v.', meaning: '生活' },
+            { word: '(io) vivevo', meaning: '我生活' },
+            { word: '(tu) vivevi', meaning: '你生活' },
+            { word: '(lui, lei, Lei) viveva', meaning: '他/她/您生活' },
+            { word: '(noi) vivevamo', meaning: '我们生活' },
+            { word: '(voi) vivevate', meaning: '你们生活' },
+            { word: '(loro) vivevano', meaning: '他们生活' },
+            { word: 'dormire v.', meaning: '睡觉' },
+            { word: '(io) dormivo', meaning: '我睡觉' },
+            { word: '(tu) dormivi', meaning: '你睡觉' },
+            { word: '(lui, lei, Lei) dormiva', meaning: '他/她/您睡觉' },
+            { word: '(noi) dormivamo', meaning: '我们睡觉' },
+            { word: '(voi) dormivate', meaning: '你们睡觉' },
+            { word: '(loro) dormivano', meaning: '他们睡觉' },
+            { word: 'essere v.', meaning: '是' },
+            { word: '(io) ero', meaning: '我是' },
+            { word: '(tu) eri', meaning: '你是' },
+            { word: '(lui, lei, Lei) era', meaning: '他/她/您是' },
+            { word: '(noi) eravamo', meaning: '我们是' },
+            { word: '(voi) eravate', meaning: '你们是' },
+            { word: '(loro) erano', meaning: '他们是' },
+            { word: 'fare v.', meaning: '做' },
+            { word: '(io) facevo', meaning: '我做' },
+            { word: '(tu) facevi', meaning: '你做' },
+            { word: '(lui, lei, Lei) faceva', meaning: '他/她/您做' },
+            { word: '(noi) facevamo', meaning: '我们做' },
+            { word: '(voi) facevate', meaning: '你们做' },
+            { word: '(loro) facevano', meaning: '他们做' },
+            { word: 'dire v.', meaning: '说' },
+            { word: '(io) dicevo', meaning: '我说' },
+            { word: '(tu) dicevi', meaning: '你说' },
+            { word: '(lui, lei, Lei) diceva', meaning: '他/她/您说' },
+            { word: '(noi) dicevamo', meaning: '我们说' },
+            { word: '(voi) dicevate', meaning: '你们说' },
+            { word: '(loro) dicevano', meaning: '他们说' },
+            { word: 'bere v.', meaning: '喝' },
+            { word: '(io) bevevo', meaning: '我喝' },
+            { word: '(tu) bevevi', meaning: '你喝' },
+            { word: '(lui, lei, Lei) beveva', meaning: '他/她/您喝' },
+            { word: '(noi) bevevamo', meaning: '我们喝' },
+            { word: '(voi) bevevate', meaning: '你们喝' },
+            { word: '(loro) bevevano', meaning: '他们喝' },
+            { word: 'Ti ricordi?', meaning: '你还记得吗？' },
+            { word: 'ricordarsi di …', meaning: '记得……' },
+            { word: 'Non mi ricordo.', meaning: '我不记得了。' },
+            { word: 'dimenticare v.', meaning: '忘记' },
+            { word: 'organizzare v.', meaning: '组织' },
+            { word: 'festa', meaning: '派对' },
+            { word: 'oddio', meaning: '我的天哪' },
+            { word: 'una volta', meaning: '以前，曾经' },
+            { word: 'mazzo di fiori', meaning: '花束' },
+            { word: 'vabbè', meaning: '好吧' },
+            { word: 'chissà', meaning: '谁知道呢，说不准' },
+            { word: 'abitudine', meaning: '习惯' },
+            { word: 'notare v.', meaning: '注意，观察到' },
+            { word: 'portare v.', meaning: '穿，戴，带，拿' },
+            { word: 'pantaloni', meaning: '裤子' },
+            { word: 'maglietta', meaning: 'T恤衫' },
+            { word: 'nervoso', meaning: '激动的，紧张的，神经质的' },
+            { word: 'gente', meaning: '人，人们' },
+            { word: 'in giro', meaning: '在周围' },
+            { word: 'Non c\'era molta gente in giro.', meaning: '当时周围没有很多人。' },
+            { word: 'deserto', meaning: '人烟稀少的，荒凉的' },
+            { word: 'impaziente', meaning: '不耐烦的，没有耐心的' },
+            { word: 'Torre pendente', meaning: '（比萨）斜塔' },
+            { word: 'tragedia', meaning: '悲剧，灾难，不幸' },
+            { word: 'quindi', meaning: '因此，所以' },
+            { word: 'qualche giorno prima', meaning: '几天前' },
+            { word: 'Non era un granché.', meaning: '没什么大不了的。（也就那样吧。）' },
+            { word: 'niente', meaning: '一点也没有的' },
+            { word: 'neppure (neanche)', meaning: '也不' },
+            { word: 'eppure', meaning: '然而，但是' },
+            { word: 'critica', meaning: '评论，批评文章' },
+            { word: 'ormai', meaning: '现如今' },
+            { word: 'recensione', meaning: '评论' },
+            { word: 'formare v.', meaning: '构成' },
+            { word: 'essere d\'accordo', meaning: '同意' },
+            { word: 'geniale', meaning: '天才的，有才华的' },
+            { word: 'divertente', meaning: '好玩的' },
+            { word: 'regia', meaning: '导演（工作/职位/艺术），导演部门' },
+            { word: 'regista', meaning: '导演（人）' },
+            { word: 'Hai ragione.', meaning: '有道理。（你说得没错。）' },
+            { word: 'sbagliare v.', meaning: '弄错' },
+            { word: 'Non lo so.', meaning: '我不知道。' },
+            { word: 'Non credo.', meaning: '我不这么认为。' },
+            { word: 'Non è vero.', meaning: '不是这样的。' },
+            { word: 'attore (attrice)', meaning: '演员' },
+            { word: 'sicuramente', meaning: '肯定，的确' },
+            { word: 'copertina', meaning: '封面' },
+            { word: 'sconosciuto', meaning: '陌生人' },
+            { word: 'titolo', meaning: '标题，名称' },
+            { word: 'trama', meaning: '情节' },
+            { word: 'stampa', meaning: '报刊，新闻界' },
+            { word: 'pubblicità', meaning: '广告' },
+            { word: 'trailer', meaning: '预告' },
+            { word: 'emozionante', meaning: '感人的，激动人心的' },
+            { word: 'colonna sonora', meaning: '（电影）配乐' },
+            { word: 'proteggere v.', meaning: '保护' },
+            { word: 'coscienza', meaning: '意识' },
+            { word: 'temuto', meaning: '令人畏惧的，可怕的' },
+            { word: 'animale', meaning: '动物' },
+            { word: 'anche se', meaning: '即使，虽然，尽管' },
+            { word: 'preferito', meaning: '最爱的' },
+            { word: 'indirizzarsi su', meaning: '指向，面向' },
+            { word: 'specie', meaning: '品种，种类（单复数同形）' },
+            { word: 'classifica', meaning: '排名，排行榜' },
+            { word: 'cane', meaning: '狗' },
+            { word: 'gatto', meaning: '猫' },
+            { word: 'cavallo', meaning: '马' },
+            { word: 'tigre', meaning: '老虎' },
+            { word: 'uccello', meaning: '鸟' },
+            { word: 'leone', meaning: '狮子' },
+            { word: 'delfino', meaning: '海豚' },
+            { word: 'serpente', meaning: '蛇' },
+            { word: 'domestico', meaning: '家庭的' },
+            { word: 'tartaruga', meaning: '乌龟' },
+            { word: 'criceto', meaning: '仓鼠' },
+            { word: 'coniglio', meaning: '兔子' },
+            { word: 'identificarsi con', meaning: '认同' },
+            { word: 'farfalla', meaning: '蝴蝶' },
+            { word: 'diffuso', meaning: '广泛传播的' },
+            { word: 'Non mi piace per niente.', meaning: '我一点也不喜欢。' },
+            { word: 'trasformarsi in', meaning: '变成' },
+            { word: 'da piccolo (da bambino)', meaning: '小时候' },
+            { word: 'da grande', meaning: '长大后' },
+            { word: 'essere adatto a', meaning: '适合' },
+            { word: 'da mangiare', meaning: '食物' },
+            { word: 'viziare v.', meaning: '溺爱，宠坏' },
+            { word: 'essere allergico a …', meaning: '对……过敏' },
+            { word: 'riconoscere v.', meaning: '辨认' },
+            { word: 'rumore', meaning: '噪音' },
+            { word: 'armonia', meaning: '和谐' },
+            { word: 'campagna', meaning: '乡村' },
+            { word: 'soffrire v.', meaning: '受苦' },
+            { word: 'dipendere da …', meaning: '取决于……' },
+            { word: 'Dipende.', meaning: '看情况。' },
+            { word: 'essere contento con …', meaning: '和某人在一起很开心' },
+            { word: 'infanzia', meaning: '童年' },
+            { word: 'fattoria', meaning: '农场' },
+            { word: 'all\'aperto', meaning: '在户外' },
+            { word: 'divertirsi v.', meaning: '娱乐，消遣' },
+            { word: 'trascorrere v.', meaning: '度过' },
+            { word: 'spazio', meaning: '空间' },
+            { word: 'razza', meaning: '种族，品种' },
+            { word: 'Che razza è?', meaning: '是什么品种？' },
+            { word: 'pastore belga', meaning: '比利时牧羊犬' },
+            { word: 'sporcare v.', meaning: '弄脏' },
+            { word: 'portare fuori …', meaning: '把某物带出门' },
+            { word: 'riportare indietro …', meaning: '把某物带回来' },
+            { word: 'promettere di …', meaning: '承诺做某事' },
+            { word: 'impazzito', meaning: '疯狂的' },
+            { word: 'cagnolino', meaning: '小狗狗' },
+            { word: 'tenere i cani', meaning: '养狗' },
+            { word: 'occuparsi di …', meaning: '照顾，处理，负责，从事（某方面的工作或事务）……' },
+            { word: 'fare i bisogni', meaning: '（动物）大小便，排泄' },
+            { word: 'interessare v.', meaning: '使感兴趣，引起注意，使关心' },
+            { word: 'Non mi interessa.', meaning: '我不在乎。' },
+            { word: 'enorme', meaning: '巨大的，庞大的' },
+            { word: 'Senza storie!', meaning: '别闹了！（别磨蹭了！/别耍花样！）' },
+            { word: 'pro e contro', meaning: '利与弊' },
+            { word: 'essere favorevole a', meaning: '支持' },
+            { word: 'essere contrario a', meaning: '反对' },
+            { word: 'familiare', meaning: '家人' },
+            { word: 'andare in vacanza', meaning: '去度假' },
+            { word: 'fare una vacanza', meaning: '度一次假' },
+            { word: 'chiacchierare v.', meaning: '闲谈' },
+            { word: 'moglie', meaning: '妻子' },
+            { word: 'marito', meaning: '丈夫' },
+            { word: 'corridoio', meaning: '走廊' },
+            { word: 'a dire la verità', meaning: '坦白说' },
+            { word: 'noioso', meaning: '无聊的' },
+            { word: 'parco giochi', meaning: '游乐园' },
+            { word: 'Mi fa paura.', meaning: '（……）让我很害怕。' },
+            { word: 'normalmente', meaning: '通常，一般' },
+            { word: 'a 13 anni', meaning: '在13岁时' },
+            { word: 'nel 2006', meaning: '在2006年' },
+            { word: 'ripensare a …', meaning: '回想起……' },
+            { word: 'con piacere', meaning: '乐意地' },
+            { word: 'in un certo senso', meaning: '在某种意义上' },
+            { word: 'tormentare v.', meaning: '使痛苦，折磨，烦扰' },
+            { word: 'sensazione', meaning: '感觉' },
+            { word: 'inventare v.', meaning: '发明，虚构' },
+            { word: 'malattia', meaning: '疾病' },
+            { word: 'attirare l\'attenzione', meaning: '引起注意' },
+            { word: 'rapporto', meaning: '关系' },
+            { word: 'sfuriata', meaning: '发脾气' },
+            { word: 'fare una sfuriata a …', meaning: '向某人发脾气……' },
+            { word: 'tremendo', meaning: '可怕的' },
+            { word: 'lite', meaning: '争吵，吵架' },
+            { word: 'allegro', meaning: '开朗的（内在情绪状态）' },
+            { word: 'vivace', meaning: '活泼的（外在行为表现）' },
+            { word: 'loquace', meaning: '健谈的' },
+            { word: 'chiuso', meaning: '封闭的，沉默寡言的' },
+            { word: 'Ma di Palermo non ricordo niente.', meaning: '但是关于巴勒莫，我什么都不记得了。' },
+            { word: 'andare via', meaning: '离开' },
+            { word: 'Sono andata via che avevo tre anni.', meaning: '我离开的时候才三岁。' },
+            { word: 'ricordo', meaning: '记忆，回忆' },
+            { word: 'risalire a …', meaning: '可以追溯到……' },
+            { word: 'I miei ricordi risalgono ai sette anni.', meaning: '我的记忆是从七岁开始的。' },
+            { word: 'malinconia', meaning: '忧郁，抑郁症' },
+            { word: 'escluso', meaning: '被排除在外的' },
+            { word: 'Mi sento escluso.', meaning: '我感到被排挤了。' },
+            { word: 'Studio male.', meaning: '我学习不好。' },
+            { word: 'aritmetica', meaning: '算术' },
+            { word: 'per esempio (ad esempio)', meaning: '举个例子' },
+            { word: 'essere bravo in', meaning: '擅长' },
+            { word: 'tema', meaning: '主题（主题作文）' },
+            { word: 'accurato', meaning: '细致的' },
+            { word: 'noia', meaning: '无聊' },
+            { word: 'mortale', meaning: '致命的' },
+            { word: 'una noia mortale', meaning: '无聊得要死' },
+            { word: 'costringere … a …', meaning: '强迫某人做某事' },
+            { word: 'scalata', meaning: '攀登，登山' },
+            { word: 'fare le scalate', meaning: '去山里爬山（或攀岩）' },
+            { word: 'stretto', meaning: '紧的，闭合的' },
+            { word: 'a denti stretti', meaning: '咬紧牙关（勉强）' },
+            { word: 'poesia', meaning: '诗歌' },
+            { word: 'racconto', meaning: '叙述，短篇小说' },
+            { word: 'romanzo', meaning: '小说' },
+            { word: 'andare alle festicciole da ballo', meaning: '参加小舞会' },
+            { word: 'in fondo', meaning: '说到底' },
+            { word: 'arrabbiarsi v.', meaning: '生气' },
+            { word: 'lasciare v.', meaning: '离开' },
+            { word: 'annoiarsi v.', meaning: '厌烦，苦恼' },
+            { word: 'materia', meaning: '学科' },
+            { word: 'malato', meaning: '患病的' }
+        ];
+
+        // 实际数量：265
+        console.log('✅ A2 第1单元 总词条数:', RAW_WORDS.length);
+
+        // ============================================================
+        // 状态
+        // ============================================================
+        let mode = 'order';
+        let currentIndex = 0;
+        let currentList = [];
+        let learnedSet = new Set();
+
+        let audioElement = null;
+        let isAudioPlaying = false;
+
+        // DOM
+        const flashcard = document.getElementById('flashcard');
+        const mainWord = document.getElementById('mainWord');
+        const meaningBack = document.getElementById('meaningBack');
+        const currentNum = document.getElementById('currentNum');
+        const totalNum = document.getElementById('totalNum');
+        const learnedCount = document.getElementById('learnedCount');
+        const progressText = document.getElementById('progressText');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const audioBtn = document.getElementById('audioBtn');
+        const audioLabel = document.getElementById('audioLabel');
+        const audioDot = document.getElementById('audioDot');
+
+        // ============================================================
+        // 工具
+        // ============================================================
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function getDisplayList() {
+            if (mode === 'order') return [...RAW_WORDS];
+            if (mode === 'shuffle') return shuffleArray(RAW_WORDS);
+            if (mode === 'chinese') return [...RAW_WORDS];
+            return [...RAW_WORDS];
+        }
+
+        function isLongWord(text) {
+            return text && text.length > 22;
+        }
+
+        function getRawIndex(wordObj) {
+            return RAW_WORDS.findIndex(item =>
+                item.word === wordObj.word && item.meaning === wordObj.meaning
+            );
+        }
+
+        // ============================================================
+        // 音频 - 本地同文件夹，命名为：第1单元单词表 - segment N.mp3
+        // ============================================================
+        function getAudioPath(rawIndex) {
+            const segNum = rawIndex + 1;
+            return `第1单元单词表 - segment ${segNum}.mp3`;
+        }
+
+        function playAudio() {
+            const currentItem = currentList[currentIndex];
+            if (!currentItem) return;
+
+            const rawIndex = getRawIndex(currentItem);
+            if (rawIndex === -1) {
+                audioLabel.textContent = '未找到';
+                audioDot.className = 'status-dot';
+                setTimeout(() => { audioLabel.textContent = '发音'; }, 1000);
+                return;
+            }
+
+            const audioSrc = getAudioPath(rawIndex);
+            if (!audioElement) {
+                audioElement = new Audio();
+                audioElement.addEventListener('ended', () => {
+                    isAudioPlaying = false;
+                    audioDot.className = 'status-dot';
+                    audioLabel.textContent = '发音';
+                });
+                audioElement.addEventListener('error', () => {
+                    isAudioPlaying = false;
+                    audioDot.className = 'status-dot';
+                    audioLabel.textContent = '⚠️';
+                    setTimeout(() => { audioLabel.textContent = '发音'; }, 1200);
+                });
+            }
+
+            if (isAudioPlaying) {
+                audioElement.pause();
+                audioElement.currentTime = 0;
+                isAudioPlaying = false;
+                audioDot.className = 'status-dot';
+                audioLabel.textContent = '发音';
+                return;
+            }
+
+            audioElement.src = audioSrc;
+            audioElement.load();
+            audioElement.play().then(() => {
+                isAudioPlaying = true;
+                audioDot.className = 'status-dot playing';
+                audioLabel.textContent = '播放中';
+            }).catch((err) => {
+                console.warn('音频加载失败:', audioSrc, err);
+                audioDot.className = 'status-dot';
+                audioLabel.textContent = '⚠️';
+                setTimeout(() => { audioLabel.textContent = '发音'; }, 1000);
+                isAudioPlaying = false;
+            });
+        }
+
+        function stopAudio() {
+            if (audioElement) {
+                audioElement.pause();
+                audioElement.currentTime = 0;
+                isAudioPlaying = false;
+                audioDot.className = 'status-dot';
+                audioLabel.textContent = '发音';
+            }
+        }
+
+        // ============================================================
+        // 渲染
+        // ============================================================
+        function renderCard() {
+            if (!currentList.length) return;
+            const item = currentList[currentIndex];
+            const isChineseMode = (mode === 'chinese');
+
+            // 对 word 和 meaning 中的 v. 进行绿色高亮
+            const wordHtml = highlightV(item.word);
+            const meaningHtml = highlightV(item.meaning);
+
+            const wordIsLong = isLongWord(item.word);
+            const meaningIsLong = isLongWord(item.meaning);
+
+            if (isChineseMode) {
+                mainWord.innerHTML = meaningHtml;
+                mainWord.className = 'main-word chinese-mode' + (meaningIsLong ? ' small-word' : '');
+            } else {
+                mainWord.innerHTML = wordHtml;
+                mainWord.className = 'main-word' + (wordIsLong ? ' small-word' : '');
+            }
+
+            if (isChineseMode) {
+                meaningBack.innerHTML = wordHtml;
+                meaningBack.className = 'meaning italian-mode' + (wordIsLong ? ' small-meaning' : '');
+            } else {
+                meaningBack.innerHTML = meaningHtml;
+                meaningBack.className = 'meaning chinese-mode' + (meaningIsLong ? ' small-meaning' : '');
+            }
+
+            flashcard.classList.remove('show-back');
+
+            currentNum.textContent = currentIndex + 1;
+            totalNum.textContent = currentList.length;
+
+            learnedCount.textContent = learnedSet.size;
+            const progress = currentList.length ? Math.round((learnedSet.size / currentList.length) * 100) : 0;
+            progressText.textContent = progress + '%';
+
+            prevBtn.disabled = (currentIndex === 0);
+            nextBtn.disabled = (currentIndex === currentList.length - 1);
+
+            stopAudio();
+        }
+
+        // ============================================================
+        // 模式切换
+        // ============================================================
+        function switchMode(newMode) {
+            mode = newMode;
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.mode === mode);
+            });
+            currentIndex = 0;
+            learnedSet = new Set();
+            currentList = getDisplayList();
+            renderCard();
+            stopAudio();
+        }
+
+        // ============================================================
+        // 导航
+        // ============================================================
+        function nextCard() {
+            if (currentIndex < currentList.length - 1) {
+                currentIndex++;
+                renderCard();
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderCard();
+            }
+        }
+
+        // ============================================================
+        // 翻转 & 标记已学
+        // ============================================================
+        flashcard.addEventListener('click', function(e) {
+            if (e.target.closest('.audio-btn')) return;
+            this.classList.toggle('show-back');
+            if (this.classList.contains('show-back')) {
+                const key = currentIndex + '-' + (currentList[currentIndex]?.word || '');
+                learnedSet.add(key);
+                learnedCount.textContent = learnedSet.size;
+                const progress = currentList.length ? Math.round((learnedSet.size / currentList.length) * 100) : 0;
+                progressText.textContent = progress + '%';
+            }
+        });
+
+        // ============================================================
+        // 音频按钮
+        // ============================================================
+        audioBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            playAudio();
+        });
+
+        // ============================================================
+        // 初始化
+        // ============================================================
+        function init() {
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchMode(this.dataset.mode);
+                });
+            });
+
+            prevBtn.addEventListener('click', prevCard);
+            nextBtn.addEventListener('click', nextCard);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') nextCard();
+                if (e.key === 'ArrowLeft') prevCard();
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    flashcard.click();
+                }
+                if (e.key === 'p' || e.key === 'P') {
+                    e.preventDefault();
+                    playAudio();
+                }
+            });
+
+            currentList = getDisplayList();
+            renderCard();
+            console.log(`✨ Fuga学员专属 · A2 第1单元 闪卡已加载 (共 ${RAW_WORDS.length} 项) ✅`);
+            console.log(`📁 音频文件命名格式: 第1单元单词表 - segment 1.mp3 ~ ${RAW_WORDS.length}.mp3`);
+        }
+
+        init();
+    </script>
+</body>
+</html>
